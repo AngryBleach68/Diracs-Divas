@@ -45,20 +45,20 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     have hExistsMaxPath : ∃ P : Sigma (SomePath G), MaximumPath P := by
 
         have hGnonempty : G.edgeSet.Nonempty := by
-          -- Prove vertex set is nonempty by 'omega' tactic (tactic for inequalities over integers)
-          have hvNonempty : Nonempty V := by
-            apply Fintype.card_pos_iff.mp
-            omega
+
+          -- Prove vertex set is nonempty
+          have hvNonempty : Nonempty V :=
+            Fintype.card_pos_iff.mp (lt_of_lt_of_le (Nat.zero_lt_succ 2) hvgeq3)
 
           -- As V is nonempty can pick a vertex v
           rcases hvNonempty with ⟨v⟩
 
-          -- Show v has positive degree via omega
+          -- Show v has positive degree via omega tactic (solves linear ineqs. over integers)
           have hdeg_pos : 0 < G.degree v := by
             have := hdeg v
             omega
 
-          -- obtain is concat of 'have' & 'rcases' tactic (prove statement, then unfold proof)
+          -- obtain is concatenation of 'have' & 'rcases' tactic (prove statement, then unfold proof)
           -- Proof of neighborhood of v being non empty gives a vx u in v's neighborhood.
           obtain ⟨u, hu⟩ := Finset.card_pos.mp hdeg_pos
 
@@ -73,7 +73,7 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     -- rcases recursively unfolds 'there exists' statement in hypothesis to give a maximum path P
     rcases hExistsMaxPath with ⟨P, hPIsMaxPath⟩
 
-    -- vertices in P
+    -- vertices in P (& proof of nonemptiness?)
     let P_vert_list := P.snd.val.support
 
     sorry
