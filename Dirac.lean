@@ -75,6 +75,19 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
 
     -- vertices in P (& proof of nonemptiness?)
     let P_vert_list := P.snd.val.support
+    let hPnonempt : P_vert_list ≠ [] := by
+      sorry
+
+    -- prove all neighbours of v1 & vn are in P.
+    let k := P_vert_list.length
+    let v1 := List.head P_vert_list hPnonempt
+    let vk := List.getLast P_vert_list hPnonempt
+
+    -- hypothesis : all neighbours of v1 and vk are in the path
+    have h_neighbours : ∀ (u : G.neighborSet v1), ∀ (w : G.neighborSet vk),
+      P_vert_list.contains u ∧ P_vert_list.contains w := by
+        -- contradict maximality of P?
+        sorry
 
     sorry
     -- might need to 'unfold' these to see the actual property they represent
