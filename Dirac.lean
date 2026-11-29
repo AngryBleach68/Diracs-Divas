@@ -15,6 +15,19 @@ def SomePath {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (endpoin
 def MaximumPath {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (P : Sigma (SomePath G))
 : Prop := ∀ Q : (Sigma (SomePath G)), Q.snd.val.support.length ≤ P.snd.val.support.length
 
+def NextElem {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {a b : V} {P : G.Path a b}
+(v : V) : V :=
+  let supp := P.val.support
+  let i := supp.idxOf v
+  if i < supp.length - 1 then
+    have hx : i + 1 < supp.length := by
+      sorry
+    supp[i+1]
+  else
+    have hy : 0 < supp.length := by
+      sorry
+    supp[0]
+
 theorem pathLengthLeV {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
   (P : Sigma (SomePath G))
   : ¬ Fintype.card V < P.snd.val.support.length := by
@@ -94,6 +107,9 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
       ∧ (∀ w : G.neighborSet vk, P_vert_list.contains w) := by
         constructor
         sorry
+
+    let RedSet := {v : V // G.Adj v v1}
+    let GreenSet := {v : V // G.Adj v1 (NextElem v)}
 
     sorry
     -- might need to 'unfold' these to see the actual property they represent
