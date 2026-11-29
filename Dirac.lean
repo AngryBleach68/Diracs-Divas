@@ -2,6 +2,8 @@ import Dirac.Basic
 import Mathlib.Combinatorics.SimpleGraph.Basic
 import Mathlib.Combinatorics.Pigeonhole
 import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
+import Mathlib.Order.Lattice.Nat
+import Mathlib.Data.Fintype.Pigeonhole
 
 -- Notion of a path with arbitrary endpoints. Called using Sigma (SomePath G) - 'Sigma' means we
 -- don't care about what the endpoints are. In order to access 'Path' attribute of P,
@@ -35,6 +37,31 @@ theorem pathLengthLeV {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
           rw [List.nodup_iff_injective_getElem] at hnodup
       exact hij_sub (hnodup fieqfj)
         exact hdup P.snd.property.support_nodup
+
+theorem exists_max_path {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (hGnotempty : G.edgeSet.Nonempty)
+    : ∃ P : Sigma (SomePath G), MaximumPath P := by
+  -- Define set of all path lengths
+  let len (P : Sigma (SomePath G)) : ℕ := P.snd.val.support.length
+  let path_lengths : Set ℕ := Set.range len
+  -- Prove nonemptiness of set via existence of edge
+  have h_plnemp : path_lengths.Nonempty := by
+    rcases hGnotempty with ⟨⟨u, v⟩, he⟩
+    obtain P₀ : Sigma (SomePath G) := ⟨⟨u, v⟩, he.toWalk.toPath⟩
+    exact ⟨len P₀, ⟨P₀, rfl⟩⟩
+  -- Prove bounded above via application of previous thrm
+  have h_plboundedabove : BddAbove path_lengths := by
+    refine ⟨Fintype.card V, ?_⟩
+    rintro n ⟨P, hP⟩
+    rw [← hP]
+    exact Nat.not_lt.mp (pathLengthLeV P)
+  -- Nonempty & bounded above => supremum is in the set
+  obtain ⟨P, hP_len⟩ := Nat.sSup_mem h_plnemp h_plboundedabove
+  -- Show that every Q has length bounded by this supremum value
+  refine ⟨P, fun Q => ?_⟩
+  simp only [len] at hP_len
+  rw [hP_len]
+  exact le_csSup h_plboundedabove ⟨Q, rfl⟩
 
 -- TODO: prove this 'set-valued function' variation of the pigeonhole principle.
 -- Possible direction: Finset.exists_mem_exists_mem_inf'_card_lt (can't figure out how to use it...)
