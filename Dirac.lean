@@ -20,12 +20,40 @@ theorem exists_max_path {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph 
     : ∃ P : Sigma (SomePath G), MaximumPath P := by
     sorry
 
--- TODO: prove that for any graph with a path, the set of vertices of the path
+-- TODO: prove that for any path in a graph, the set of vertices of the path
 -- has cardinality at most |V|
 theorem pathLengthLeV {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     (P : Sigma (SomePath G))
-    : P.snd.val.support.length ≤ Fintype.card V := by
+    : ¬ Fintype.card V < P.snd.val.support.length := by
+        intro hPgeV
+        -- Define function that takes index and returns vertex in path at that index
+        let k := (P.snd.val.support).length
+        let f := fun x : (Fin k) ↦ P.snd.val.support[x]
+        -- Define domain & codomain
+        let s : Finset (Fin k) := Finset.univ
+        let t : Finset V := Finset.univ
+        -- TODO: Proof that image of f is contained in V
+        have hf : Set.MapsTo f s t := by
         sorry
+          -- Idea: Set.mapsTo_univ f s ?? but need to convert to finsets ?
+        -- Proof that |domain| < |codomain|
+        have hsltt : t.card < s.card := by
+          simp only [s, t, k, Finset.card_univ, Fintype.card_fin]
+          exact hPgeV
+        -- Via PHP, obtain vx. x that repeats in the path.
+        obtain ⟨i, is, j, js, ineqj, fieqfj⟩ :=
+          Finset.exists_ne_map_eq_of_card_lt_of_maps_to hsltt hf
+        -- Show support has duplicates
+        have hdup : ¬ P.snd.val.support.Nodup := by
+          intro hnodup
+          -- No duplicates <=> to indexing function is injective!
+          rw [List.nodup_iff_injective_getElem] at hnodup
+          -- i /= j & i = j => contradiction
+          exact ineqj (hnodup fieqfj)
+
+        -- hdup is a function from property -> False.
+        -- we supply (path has no duplicates) as an argument to the function to get a contradiction
+        exact hdup P.snd.property.support_nodup
 
 -- TODO: prove this 'set-valued function' variation of the pigeonhole principle.
 -- Possible direction: Finset.exists_mem_exists_mem_inf'_card_lt (can't figure out how to use it...)
