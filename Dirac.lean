@@ -68,36 +68,15 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     (hdeg : ∀ v : V, 2 * SimpleGraph.degree G v ≥ Fintype.card V)
     : SimpleGraph.IsHamiltonian G := by
 
-    have hExistsMaxPath : ∃ P : Sigma (SomePath G), MaximumPath P := by
-
-        have hGnonempty : G.edgeSet.Nonempty := by
-
-          -- Prove vertex set is nonempty
-          have hvNonempty : Nonempty V :=
-            Fintype.card_pos_iff.mp (lt_of_lt_of_le (Nat.zero_lt_succ 2) hvgeq3)
-
-          -- As V is nonempty can pick a vertex v
-          rcases hvNonempty with ⟨v⟩
-
-          -- Show v has positive degree via omega tactic (solves linear ineqs. over integers)
-          have hdeg_pos : 0 < G.degree v := by
-            have := hdeg v
-            omega
-
-          -- obtain is concatenation of 'have' & 'rcases' tactic (prove statement, then unfold proof)
-          -- Proof of neighborhood of v being non empty gives a vx u in v's neighborhood.
-          obtain ⟨u, hu⟩ := Finset.card_pos.mp hdeg_pos
-
-          -- <=> Equiv. to u & v being adjacent
-          rw [SimpleGraph.mem_neighborFinset] at hu
-
-          -- Provide u, v & proof of adjacency - shows edgeset is nonempty.
-          exact ⟨s(v, u), hu⟩
-
-        exact exists_max_path G hGnonempty
-
-    -- rcases recursively unfolds 'there exists' statement in hypothesis to give a maximum path P
-    rcases hExistsMaxPath with ⟨P, hPIsMaxPath⟩
+    obtain ⟨P, hPIsMaxPath⟩ : ∃ P : Sigma (SomePath G), MaximumPath P := by
+      apply exists_max_path G
+      obtain ⟨v⟩ : Nonempty V := Fintype.card_pos_iff.mp (by omega)
+      obtain ⟨u, hu⟩ : ∃ u, u ∈ G.neighborFinset v := by
+        let := hdeg v
+        have hdeg_pos : 0 < G.degree v := by omega
+        exact Finset.card_pos.mp hdeg_pos
+      rw [SimpleGraph.mem_neighborFinset] at hu
+      exact ⟨s(v, u), hu⟩
 
     -- vertices in P (& proof of nonemptiness?)
     let P_vert_list := P.snd.val.support
