@@ -15,18 +15,23 @@ def SomePath {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (endpoin
 def MaximumPath {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (P : Sigma (SomePath G))
 : Prop := ∀ Q : (Sigma (SomePath G)), Q.snd.val.support.length ≤ P.snd.val.support.length
 
+#check SimpleGraph.Walk.support_nil
+
 def NextElem {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {a b : V} {P : G.Path a b}
 (v : V) : V :=
   let supp := P.val.support
   let i := supp.idxOf v
-  if i < supp.length - 1 then
+  if hhx : i < supp.length - 1 then
     have hx : i + 1 < supp.length := by
-      sorry
+      omega
     supp[i+1]
   else
     have hy : 0 < supp.length := by
-      sorry
+      simp only [supp]
+      simp [SimpleGraph.Walk.length_support]
     supp[0]
+
+  -- above used for defining the redset later
 
 theorem pathLengthLeV {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
   (P : Sigma (SomePath G))
