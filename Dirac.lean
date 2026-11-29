@@ -13,30 +13,21 @@ def SomePath {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (endpoin
     G.Path endpoints.fst endpoints.snd
 
 def MaximumPath {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (P : Sigma (SomePath G))
-: Prop :=
-    ∀ Q : Sigma (SomePath G), P.snd.val.length ≥ Q.snd.val.length
+: Prop := ∀ Q : (Sigma (SomePath G)), Q.snd.val.support.length ≤ P.snd.val.support.length
 
--- TODO: prove that if G is a graph with edges then G has a maximum path.
-theorem exists_max_path {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
-    (hGnotempty : G.edgeSet.Nonempty)
-    : ∃ P : Sigma (SomePath G), MaximumPath P := by
-    sorry
-
--- TODO: prove that for any path in a graph, the set of vertices of the path
--- has cardinality at most |V|
 theorem pathLengthLeV {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
-    (P : Sigma (SomePath G))
-    : ¬ Fintype.card V < P.snd.val.support.length := by
-        intro hPgeV
-    obtain ⟨⟨i, is⟩, ⟨j, js⟩, hij_sub, fieqfj⟩ := by 
-      apply Fintype.exists_ne_map_eq_of_card_lt
-        (fun x : (Fin P.snd.val.support.length) ↦ P.snd.val.support[x])
-      simp only [Fintype.card_fin, hPgeV]
-        have hdup : ¬ P.snd.val.support.Nodup := by
-          intro hnodup
-          rw [List.nodup_iff_injective_getElem] at hnodup
-      exact hij_sub (hnodup fieqfj)
-        exact hdup P.snd.property.support_nodup
+  (P : Sigma (SomePath G))
+  : ¬ Fintype.card V < P.snd.val.support.length := by
+  intro hPgeV
+  obtain ⟨⟨i, is⟩, ⟨j, js⟩, hij_sub, fieqfj⟩ := by
+    apply Fintype.exists_ne_map_eq_of_card_lt
+      (fun x : (Fin P.snd.val.support.length) ↦ P.snd.val.support[x])
+    simp only [Fintype.card_fin, hPgeV]
+  have hdup : ¬ P.snd.val.support.Nodup := by
+    intro hnodup
+    rw [List.nodup_iff_injective_getElem] at hnodup
+    exact hij_sub (hnodup fieqfj)
+  exact hdup P.snd.property.support_nodup
 
 theorem exists_max_path {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     (hGnotempty : G.edgeSet.Nonempty)
@@ -72,7 +63,6 @@ theorem pigeonhole_variant [Fintype A] [Fintype B] (f : A → Finset B)
 
 -- variable {V : Type}
 -- variable (Red Green : Set V)
-
 theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     (hvgeq3 : Fintype.card V ≥ 3) [∀ v : V, Fintype (G.neighborSet v)]
     (hdeg : ∀ v : V, 2 * SimpleGraph.degree G v ≥ Fintype.card V)
@@ -111,18 +101,19 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
 
     -- vertices in P (& proof of nonemptiness?)
     let P_vert_list := P.snd.val.support
+    -- Proof simple bc. all walks are non-empty by def.
     let hPnonempt : P_vert_list ≠ [] := by
-      sorry
+      simp [P_vert_list]
 
-    -- prove all neighbours of v1 & vn are in P.
+    -- Prove all neighbours of v1 & vn are in P.
     let k := P_vert_list.length
     let v1 := List.head P_vert_list hPnonempt
     let vk := List.getLast P_vert_list hPnonempt
 
     -- hypothesis : all neighbours of v1 and vk are in the path
-    have h_neighbours : ∀ (u : G.neighborSet v1), ∀ (w : G.neighborSet vk),
-      P_vert_list.contains u ∧ P_vert_list.contains w := by
-        -- contradict maximality of P?
+    have h_neighbours : (∀ u : G.neighborSet v1, P_vert_list.contains u)
+      ∧ (∀ w : G.neighborSet vk, P_vert_list.contains w) := by
+        constructor
         sorry
 
     sorry
@@ -142,6 +133,8 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
   --Label vxs red and green / add to subsets
   -- red if vi connected to vk, green if vi+1 connected to v1
   -- PIgeonhole for red and green circle
+  -- at least k/2 in red & green. hence >= k elements put into k-1 boxes - one of these
+  -- elements must be the same!!!
   -- At least n/2 vxs have v_iv_k in E as all neighbours of v_k in P
   -- by construction no green circle around vk
   -- At least n/2 are connected to v_1 similarly
