@@ -104,10 +104,17 @@ theorem dirac_neighbours_of_endpoints_in_path {V : Type} [Fintype V] [DecidableE
 
 -- TODO: prove this 'set-valued function' variation of the pigeonhole principle.
 -- Possible direction: Finset.exists_mem_exists_mem_inf'_card_lt (can't figure out how to use it...)
-theorem pigeonhole_variant [Fintype A] [Fintype B] (f : A → Finset B)
-(h₀ : Fintype.card A = 2) (h : ∀ i : A, Fintype.card (f i) ≥ Fintype.card B / 2) :
-    ∃ i : B, ∀ j : A, i ∈ (f j) := by
+
+theorem pigeonhole_variant {V} {A B : Set V} [Fintype A] [Fintype B] [Fintype V]
+(h₀ : Fintype.card A > (Fintype.card V) / 2) (h₁ : Fintype.card B > (Fintype.card V) / 2) : A ∩ B ≠ ∅ := by
+  by_contra
+  have h₂ : (A ∪ B) ⊆ Set.univ := by
     sorry
+  have h₃ : ¬(Set.encard (A ∪ B) ≤ Fintype.card V) := by
+    sorry
+  have h₄ : Set.encard (A ∪ B) ≤ Fintype.card V := by
+    sorry
+  exact h₃ h₄
 
 -- variable {V : Type}
 -- variable (Red Green : Set V)
@@ -142,8 +149,8 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
       ∧ (¬ (∃ u : G.neighborFinset vk, ¬ P_vert_list.contains u)) :=
       dirac_neighbours_of_endpoints_in_path P hPIsMaxPath
 
-    let RedSet := {v : V // G.Adj v v₁}
-    let GreenSet := {v : V // G.Adj v₁ (NextElem v)}
+    let RedSet := {v : V // v ∈ P_vert_list ∧ G.Adj v vₖ}
+    let GreenSet := {v : V // v ∈ P_vert_list ∧ G.Adj v₁ (NextElem v)}
 
     -- green indices: j s.t. vⱼ is adj. to vₖ
     let greenIndx : Finset (Fin k) := (Finset.univ : Finset (Fin k)).filter (fun j => G.Adj (P_vert_list[j]) vₖ)
