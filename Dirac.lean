@@ -116,6 +116,34 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     let RedSet := {v : V // G.Adj v v1}
     let GreenSet := {v : V // G.Adj v1 (NextElem v)}
 
+    -- green indices: j s.t. vⱼ is adj. to vₖ
+    let greenIndx : Finset (Fin k) := (Finset.univ : Finset (Fin k)).filter (fun j => G.Adj (P_vert_list[j]) vₖ)
+    -- red indices: j s.t. NextElem vⱼ is ad. to v₁
+    let redIndx : Finset (Fin k) := (Finset.univ : Finset (Fin k)).filter (fun j => G.Adj (NextElem P_vert_list[j]) v₁)
+
+    -- function from {0,1} (≅ {red, green}) to the sets of vertices of that colour
+    let f : Fin 2 → Finset (Fin k) := fun j =>
+        match j with
+        | 0 => redIndx
+        | 1 => greenIndx
+
+    -- size of domain (corresponding to {red, green}) is 2
+    have hcard : Fintype.card (Fin 2) = 2 := by simp
+
+    -- prove that each colour has at least k/2 vertices
+    have hrgsize : ∀ j : Fin 2, 2 * Fintype.card (f j) ≥ k := by
+        intro j
+        match j with
+        | ⟨0,_⟩ =>   -- green case
+          simp [f]
+          sorry
+        | ⟨1,_⟩ =>   -- red case
+          simp [f]
+          sorry
+
+    -- obtain the index i s.t. vᵢ is red and green
+    obtain ⟨i, hi⟩ := pigeonhole_variant f hcard hrgsize
+
     sorry
     -- might need to 'unfold' these to see the actual property they represent
     -- let Red : Set V := sorry
@@ -153,7 +181,7 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
   -- Proving the simple cycle (C) is Hamiltonian:
   -- Suppose, for a contradiction, C is not Hamiltonian.
   -- Then there exists a vertex v not in C.
-  -- We can find an edge e in G s.t. one endpoint of e (call it vⱼ) is in C and the other (v) is not.
+  -- We can find an edge e in G s.t. one endpoint of e (call it vⱼ) is in C and the other (call it v) is not.
   -- Contradiction: we can find a path in G longer than P
   -- by starting at v, then travelling along e to vⱼ, then along C and stopping just befor reaching vⱼ.
   -- This path has k+1 vertices.
