@@ -79,6 +79,17 @@ theorem pigeonhole_variant [Fintype A] [Fintype B] (f : A → Finset B)
     ∃ i : B, ∀ j : A, i ∈ (f j) := by
     sorry
 
+theorem PlaceHolderRenameLater {V} {A B : Set V} [Fintype A] [Fintype B] [Fintype V]
+(h₀ : Fintype.card A > (Fintype.card V) / 2) (h₁ : Fintype.card B > (Fintype.card V) / 2) : A ∩ B ≠ ∅ := by
+  have (A ∪ B) ⊆ V := by
+    sorry
+  have Fintype.card (A ∪ B) > Fintype.card V := by
+    sorry
+  have Fintype.card (A ∪ B) ≤ Fintype.card V := by
+    sorry
+
+  sorry
+
 -- variable {V : Type}
 -- variable (Red Green : Set V)
 theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
@@ -113,8 +124,8 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
         constructor
         sorry
 
-    let RedSet := {v : V // G.Adj v v₁}
-    let GreenSet := {v : V // G.Adj v₁ (NextElem v)}
+    let RedSet := {v : V // v ∈ P_vert_list ∧ G.Adj v vₖ}
+    let GreenSet := {v : V // v ∈ P_vert_list ∧ G.Adj v₁ (NextElem v)}
 
     -- green indices: j s.t. vⱼ is adj. to vₖ
     let greenIndx : Finset (Fin k) := (Finset.univ : Finset (Fin k)).filter (fun j => G.Adj (P_vert_list[j]) vₖ)
