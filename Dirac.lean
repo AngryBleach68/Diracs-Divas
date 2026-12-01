@@ -76,21 +76,23 @@ theorem exists_max_path {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph 
 -- Possible direction: Finset.exists_mem_exists_mem_inf'_card_lt (can't figure out how to use it...)
 
 lemma finsetunioncard {V} {A B : Set V} [Fintype A] [Fintype B] :
-Set.encard (A ∪ B) = Set.encard (A) + Set.encard (B) - Set.encard (A ∩ B) := by
+Set.ncard (A ∪ B) = Set.ncard (A) + Set.ncard (B) - Set.ncard (A ∩ B) := by
   sorry
 
 theorem pigeonhole_variant {V} {A B : Set V} [Fintype A] [Fintype B] [Fintype V]
-(h₀ : Set.encard A > (Fintype.card V) / 2) (h₁ : Set.encard B > (Fintype.card V) / 2) : A ∩ B ≠ ∅ := by
+(h₀ : Set.ncard A > (Fintype.card V) / 2) (h₁ : Set.ncard B > (Fintype.card V) / 2) : A ∩ B ≠ ∅ := by
   by_contra
   have h₂ : (A ∪ B) ⊆ Set.univ := by
     sorry
-  have h₃ : ¬(Set.encard (A ∪ B) ≤ Fintype.card V) := by
+  have h₃ : ¬(Set.ncard (A ∪ B) ≤ Fintype.card V) := by
     simp
     rw [finsetunioncard]
     rw [this]
-    rw [Set.encard_empty]
+    rw [Set.ncard_empty]
+    simp
+
     sorry
-  have h₄ : Set.encard (A ∪ B) ≤ Fintype.card V := by
+  have h₄ : Set.ncard (A ∪ B) ≤ Fintype.card V := by
     sorry
   exact h₃ h₄
 
