@@ -124,8 +124,8 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     -- function from {0,1} (≅ {red, green}) to the sets of vertices of that colour
     let f : Fin 2 → Finset (Fin k) := fun j =>
         match j with
-        | 0 => redIndx
-        | 1 => greenIndx
+        | 0 => greenIndx
+        | 1 => redIndx
 
     -- size of domain (corresponding to {red, green}) is 2
     have hcard : Fintype.card (Fin 2) = 2 := by simp
@@ -143,6 +143,41 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
 
     -- obtain the index i s.t. vᵢ is red and green
     obtain ⟨i, hi⟩ := pigeonhole_variant f hcard hrgsize
+
+    let vᵢ := P_vert_list[i]
+
+
+    -- CONSTRUCTING CYCLE:
+
+    -- prove vᵢ is green
+    have hvi_green : G.Adj vᵢ vₖ := by
+        have := hi ⟨0, by simp⟩
+        simp [greenIndx] at this
+        exact this.right
+
+    -- prove vᵢ is red
+    have hvi_red : G.Adj (NextElem vᵢ) v₁ := by
+        have := hi ⟨1, by simp⟩
+        simp [redIndx] at this
+        exact this.right
+
+    -- travel from v₁ to vᵢ along P
+    let w₁ : G.Walk v₁ vᵢ := sorry
+    -- from vᵢ to vₖ by the edge guaranteed by green circle
+    let w₂ : G.Walk vᵢ vₖ := hvi_green.toWalk
+    -- backwards along P from vₖ to vᵢ₊₁
+    let w₃ : G.Walk vₖ (NextElem vᵢ) := sorry
+    -- directly from vᵢ₊₁ to v₁ by red circle
+    let w₄ : G.Walk (NextElem vᵢ) v₁ := hvi_red.toWalk
+
+    -- construct cycle C by concatenating the walks
+    let C : G.Walk v₁ v₁ := w₁.append (w₂.append (w₃.append w₄))
+    have hC : C.IsCycle := by sorry -- prove C is a cycle
+
+
+
+
+
 
     sorry
     -- might need to 'unfold' these to see the actual property they represent
