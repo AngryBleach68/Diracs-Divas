@@ -104,17 +104,17 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
 
     -- Prove all neighbours of v1 & vn are in P.
     let k := P_vert_list.length
-    let v1 := List.head P_vert_list hPnonempt
-    let vk := List.getLast P_vert_list hPnonempt
+    let v₁ := List.head P_vert_list hPnonempt
+    let vₖ := List.getLast P_vert_list hPnonempt
 
     -- hypothesis : all neighbours of v1 and vk are in the path
-    have h_neighbours : (∀ u : G.neighborSet v1, P_vert_list.contains u)
-      ∧ (∀ w : G.neighborSet vk, P_vert_list.contains w) := by
+    have h_neighbours : (∀ u : G.neighborSet v₁, P_vert_list.contains u)
+      ∧ (∀ w : G.neighborSet vₖ, P_vert_list.contains w) := by
         constructor
         sorry
 
-    let RedSet := {v : V // G.Adj v v1}
-    let GreenSet := {v : V // G.Adj v1 (NextElem v)}
+    let RedSet := {v : V // G.Adj v v₁}
+    let GreenSet := {v : V // G.Adj v₁ (NextElem v)}
 
     -- green indices: j s.t. vⱼ is adj. to vₖ
     let greenIndx : Finset (Fin k) := (Finset.univ : Finset (Fin k)).filter (fun j => G.Adj (P_vert_list[j]) vₖ)
