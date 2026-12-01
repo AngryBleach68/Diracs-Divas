@@ -143,8 +143,18 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
   -- use Finset.exists_mem_exisits_mem_inf'_card_lt
   --
   --
-  -- Proving there is a simple cycle:
+  -- Proving there is a simple cycle (C):
   -- Travel from v1 to vi along P
   -- From vi to vk by the edge guaranteed by green circle
   -- Backwards along P from vk to v_{i+1}
   -- Directly from v_{i+1} to 1 by red circle
+  --
+  --
+  -- Proving the simple cycle (C) is Hamiltonian:
+  -- Suppose, for a contradiction, C is not Hamiltonian.
+  -- Then there exists a vertex v not in C.
+  -- We can find an edge e in G s.t. one endpoint of e (call it vⱼ) is in C and the other (v) is not.
+  -- Contradiction: we can find a path in G longer than P
+  -- by starting at v, then travelling along e to vⱼ, then along C and stopping just befor reaching vⱼ.
+  -- This path has k+1 vertices.
+  -- Therefore C is a Hamiltonian cycle.
