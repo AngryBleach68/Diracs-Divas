@@ -17,7 +17,7 @@ def MaximumPath {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (P : 
 
 #check SimpleGraph.Walk.support_nil
 
-def NextElem {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {a b : V} {P : G.Path a b}
+def NextElem {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {a b : V} (P : G.Path a b)
 (v : V) : V :=
   let supp := P.val.support
   let i := supp.idxOf v
@@ -110,16 +110,17 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     -- hypothesis : all neighbours of v1 and vk are in the path
     have h_neighbours : (∀ u : G.neighborSet v₁, P_vert_list.contains u)
       ∧ (∀ w : G.neighborSet vₖ, P_vert_list.contains w) := by
-        constructor
+       -- constructor
         sorry
 
     let RedSet := {v : V // G.Adj v v₁}
-    let GreenSet := {v : V // G.Adj v₁ (NextElem v)}
+    let GreenSet := {v : V // G.Adj v₁ (NextElem P.snd v)}
 
+    open Classical in
     -- green indices: j s.t. vⱼ is adj. to vₖ
-    let greenIndx : Finset (Fin k) := (Finset.univ : Finset (Fin k)).filter (fun j => G.Adj (P_vert_list[j]) vₖ)
+    let greenIndx : Finset (Fin k) := (Finset.univ : Finset (Fin k)).filter (fun j => G.Adj P_vert_list[j] vₖ)
     -- red indices: j s.t. NextElem vⱼ is ad. to v₁
-    let redIndx : Finset (Fin k) := (Finset.univ : Finset (Fin k)).filter (fun j => G.Adj (NextElem P_vert_list[j]) v₁)
+    let redIndx : Finset (Fin k) := (Finset.univ : Finset (Fin k)).filter (fun j => G.Adj (NextElem P.snd P_vert_list[j]) v₁)
 
     -- function from {0,1} (≅ {red, green}) to the sets of vertices of that colour
     let f : Fin 2 → Finset (Fin k) := fun j =>
@@ -131,18 +132,18 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     have hcard : Fintype.card (Fin 2) = 2 := by simp
 
     -- prove that each colour has at least k/2 vertices
-    have hrgsize : ∀ j : Fin 2, 2 * Fintype.card (f j) ≥ k := by
+    have hrgSize : ∀ j : Fin 2, Fintype.card (f j) ≥ Fintype.card (Fin k)/2 := by
         intro j
         match j with
         | ⟨0,_⟩ =>   -- green case
           simp [f]
-          sorry
+          sorry -- use hdeg to show that 2 * card greenIndx ≥ n ≥ k
         | ⟨1,_⟩ =>   -- red case
           simp [f]
-          sorry
+          sorry -- use hdeg to show that 2 * card redIndx ≥ n ≥ k
 
     -- obtain the index i s.t. vᵢ is red and green
-    obtain ⟨i, hi⟩ := pigeonhole_variant f hcard hrgsize
+    obtain ⟨i, hi⟩ := pigeonhole_variant f hcard hrgSize
 
     let vᵢ := P_vert_list[i]
 
@@ -150,33 +151,52 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     -- CONSTRUCTING CYCLE:
 
     -- prove vᵢ is green
-    have hvi_green : G.Adj vᵢ vₖ := by
-        have := hi ⟨0, by simp⟩
-        simp [greenIndx] at this
-        exact this.right
+    have hvᵢGreen : G.Adj vᵢ vₖ := by
+        have h_mem := hi 0
+        dsimp [f, greenIndx, vᵢ] at h_mem
+        exact (Finset.mem_filter.mp h_mem).right
 
     -- prove vᵢ is red
-    have hvi_red : G.Adj (NextElem vᵢ) v₁ := by
-        have := hi ⟨1, by simp⟩
-        simp [redIndx] at this
-        exact this.right
-
-    -- travel from v₁ to vᵢ along P
-    let w₁ : G.Walk v₁ vᵢ := sorry
-    -- from vᵢ to vₖ by the edge guaranteed by green circle
-    let w₂ : G.Walk vᵢ vₖ := hvi_green.toWalk
-    -- backwards along P from vₖ to vᵢ₊₁
-    let w₃ : G.Walk vₖ (NextElem vᵢ) := sorry
-    -- directly from vᵢ₊₁ to v₁ by red circle
-    let w₄ : G.Walk (NextElem vᵢ) v₁ := hvi_red.toWalk
-
-    -- construct cycle C by concatenating the walks
-    let C : G.Walk v₁ v₁ := w₁.append (w₂.append (w₃.append w₄))
-    have hC : C.IsCycle := by sorry -- prove C is a cycle
+    have hvᵢRed : G.Adj (NextElem P.snd vᵢ) v₁ := by
+        have h_mem := hi 1
+        dsimp [f, redIndx, vᵢ] at h_mem
+        exact (Finset.mem_filter.mp h_mem).right
 
 
 
+    -- construct cycle C:
+    let w₁ : G.Walk v₁ vᵢ := sorry -- travel from v₁ to vᵢ along P
+    let w₂ : G.Walk vᵢ vₖ := hvᵢGreen.toWalk -- from vᵢ to vₖ by the edge guaranteed by green circle
+    let w₃ : G.Walk vₖ (NextElem P.snd vᵢ) := sorry -- backwards along P from vₖ to vᵢ₊₁
+    let w₄ : G.Walk (NextElem P.snd vᵢ) v₁ := hvᵢRed.toWalk -- directly from vᵢ₊₁ to v₁ by red circle
+    let C : G.Walk v₁ v₁ := w₁.append (w₂.append (w₃.append w₄)) -- C obtained by concatenating walks
 
+    -- prove C is a cycle
+    have hC : C.IsCycle := by sorry
+
+    -- SHOW C IS HAMILTONIAN:
+
+    -- suppose C not Hamiltonian
+    by_contra hCnotHam
+
+    -- ∃ v not in the cycle C
+    have ⟨v, hvNotInC⟩ : ∃ v : V, v ∉ C.support := by sorry
+
+    -- ∃ edge e = {vⱼ, v} s.t. vⱼ is in C but v is not
+    have ⟨vⱼ, hvⱼInC, he⟩ : ∃ vⱼ : V, vⱼ ∈ C.support ∧ G.Adj vⱼ v := by sorry
+
+    -- construct a path P' in G longer than P:
+    let wvTovⱼ : G.Walk v vⱼ := he.toWalk.reverse -- walk from v to vⱼ along e
+    let Cvⱼ : G.Walk vⱼ vⱼ := C.rotate vⱼ hvⱼInC -- rotate C to start at vⱼ
+    let P' : G.Walk v Cvⱼ.penultimate := sorry -- P' obtained by concatenating walks. We drop the last vertex of Cvⱼ as otherwise we would have a cycle instead
+
+    -- prove P' is a path longer than P
+    have hP'IsPath : P'.IsPath := by sorry
+    have hP'longer : P'.support.length > k := by sorry
+
+    -- show that this is a contradiction:
+    -- exact hPIsMaxPath
+    -- show that this is a contradiction:
 
 
     sorry
@@ -216,8 +236,8 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
   -- Proving the simple cycle (C) is Hamiltonian:
   -- Suppose, for a contradiction, C is not Hamiltonian.
   -- Then there exists a vertex v not in C.
-  -- We can find an edge e in G s.t. one endpoint of e (call it vⱼ) is in C and the other (call it v) is not.
+  -- We can find an edge e in G s.t. one endpoint of e (call it vⱼ) is in C and the other (v) is not.
   -- Contradiction: we can find a path in G longer than P
-  -- by starting at v, then travelling along e to vⱼ, then along C and stopping just befor reaching vⱼ.
+  -- by starting at v, then travelling along e to vⱼ, then along C and stopping just before reaching vⱼ.
   -- This path has k+1 vertices.
   -- Therefore C is a Hamiltonian cycle.
