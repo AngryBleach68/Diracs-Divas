@@ -75,12 +75,20 @@ theorem exists_max_path {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph 
 -- TODO: prove this 'set-valued function' variation of the pigeonhole principle.
 -- Possible direction: Finset.exists_mem_exists_mem_inf'_card_lt (can't figure out how to use it...)
 
+lemma finsetunioncard {V} {A B : Set V} [Fintype A] [Fintype B] :
+Set.encard (A ∪ B) = Set.encard (A) + Set.encard (B) - Set.encard (A ∩ B) := by
+  sorry
+
 theorem pigeonhole_variant {V} {A B : Set V} [Fintype A] [Fintype B] [Fintype V]
-(h₀ : Fintype.card A > (Fintype.card V) / 2) (h₁ : Fintype.card B > (Fintype.card V) / 2) : A ∩ B ≠ ∅ := by
+(h₀ : Set.encard A > (Fintype.card V) / 2) (h₁ : Set.encard B > (Fintype.card V) / 2) : A ∩ B ≠ ∅ := by
   by_contra
   have h₂ : (A ∪ B) ⊆ Set.univ := by
     sorry
   have h₃ : ¬(Set.encard (A ∪ B) ≤ Fintype.card V) := by
+    simp
+    rw [finsetunioncard]
+    rw [this]
+    rw [Set.encard_empty]
     sorry
   have h₄ : Set.encard (A ∪ B) ≤ Fintype.card V := by
     sorry
