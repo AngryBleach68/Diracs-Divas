@@ -5,6 +5,7 @@ import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
 import Mathlib.Order.Lattice.Nat
 import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Combinatorics.SimpleGraph.Walk.Basic
+import Mathlib.Combinatorics.SimpleGraph.Paths
 
 -- Notion of a path with arbitrary endpoints. Called using Sigma (SomePath G) - 'Sigma' means we
 -- don't care about what the endpoints are. In order to access 'Path' attribute of P,
