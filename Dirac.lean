@@ -180,7 +180,13 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     have hvᵢRed : G.Adj v₁ (NextElem P.snd vᵢ) := hi.left.right
 
     -- need proof that vᵢ₊₁ is in P
-    have hvᵢNextInP : NextElem P.snd vᵢ ∈ P_vert_list := by sorry
+    have hvᵢNextInP : NextElem P.snd vᵢ ∈ P_vert_list := by
+      dsimp [NextElem, P_vert_list]
+      split
+      · exact List.get_mem _ _
+      · sorry
+
+
 
 
     -- construct cycle C:
