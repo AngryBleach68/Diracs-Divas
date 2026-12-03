@@ -140,13 +140,13 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
 
     -- Prove all neighbours of v1 & vn are in P.
     let k := P_vert_list.length
-    let v₁ := List.head P_vert_list hPnonempt
-    let vₖ := List.getLast P_vert_list hPnonempt
+    --let v₁ := List.head P_vert_list hPnonempt
+    --let vₖ := List.getLast P_vert_list hPnonempt
 
-    -- hypothesis : all neighbours of v1 and vk are in the path
-    let v1 : V := P.fst.1; let vk : V := P.fst.2
-    have h_neighbours : (¬ (∃ (u : G.neighborFinset v1), ¬ P_vert_list.contains u))
-      ∧ (¬ (∃ u : G.neighborFinset vk, ¬ P_vert_list.contains u)) :=
+    -- hypothesis : all neighbours of v₁ and vₖ are in the path
+    let v₁ : V := P.fst.1; let vₖ : V := P.fst.2
+    have h_neighbours : (¬ (∃ (u : G.neighborFinset v₁), ¬ P_vert_list.contains u))
+      ∧ (¬ (∃ u : G.neighborFinset vₖ, ¬ P_vert_list.contains u)) :=
       dirac_neighbours_of_endpoints_in_path P hPIsMaxPath
 
     let RedSet := {v : V // v ∈ P_vert_list ∧ G.Adj v vₖ}
