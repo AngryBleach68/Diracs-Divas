@@ -209,16 +209,31 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     let C : G.Walk v₁ v₁ := w₁.append (w₂.append (w₃.append w₄))
 
     -- prove C is a cycle
-    have hC : C.IsCycle := by sorry
+    have hCisCycle : C.IsCycle := by sorry
 
 
     -- SHOW C IS HAMILTONIAN:
 
-    -- suppose C not Hamiltonian
-    by_contra hCnotHam
+    -- suppose G not Hamiltonian
+    by_contra hGnotHam
+
+    -- C is theorefore not a Hamiltonian cycle
+    have hCnotHam : ¬C.IsHamiltonianCycle := by
+      intro hC
+      apply hGnotHam
+      intro _
+      exact ⟨v₁, C, hC⟩
 
     -- ∃ v not in the cycle C
-    have ⟨v, hvNotInC⟩ : ∃ v : V, v ∉ C.support := by sorry
+    have ⟨v, hvNotInC⟩ : ∃ v : V, v ∉ C.support := by
+      by_contra! h
+      apply hCnotHam
+      -- C is a Hamiltonian cycle iff C is a cycle and tail is Hamiltonian
+      constructor
+      · exact hCisCycle
+      · sorry
+
+
 
     -- ∃ edge e = {vⱼ, v} s.t. vⱼ is in C but v is not
     have ⟨vⱼ, hvⱼInC, he⟩ : ∃ vⱼ : V, vⱼ ∈ C.support ∧ G.Adj vⱼ v := by sorry
