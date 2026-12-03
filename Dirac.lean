@@ -168,8 +168,15 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     have hCardRed : Fintype.card RedSet ≥ (Fintype.card V) / 2 := by sorry
     have hCardGreen : Fintype.card GreenSet ≥ (Fintype.card V) / 2 := by sorry
 
+    -- there is a vertex that is both red and green
     have hOverlap : RedSet ∩ GreenSet ≠ ∅ := by
       exact pigeonhole_variant hCardRed hCardGreen
+    have hNonEmpty : (RedSet ∩ GreenSet).Nonempty := by
+      rw [Set.nonempty_iff_ne_empty]
+      exact hOverlap
+
+    -- vᵢ is a vertex which is both red and green
+    obtain ⟨vᵢ, hi⟩ := hNonEmpty
 
 
     -- size of domain (corresponding to {red, green}) is 2
