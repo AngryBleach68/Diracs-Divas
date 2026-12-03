@@ -164,6 +164,14 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
         | 0 => greenIndx
         | 1 => redIndx
 
+    -- show there are at least k/2 vertices of each colour using hdeg
+    have hCardRed : Fintype.card RedSet ≥ (Fintype.card V) / 2 := by sorry
+    have hCardGreen : Fintype.card GreenSet ≥ (Fintype.card V) / 2 := by sorry
+
+    have hOverlap : RedSet ∩ GreenSet ≠ ∅ := by
+      exact pigeonhole_variant hCardRed hCardGreen
+
+
     -- size of domain (corresponding to {red, green}) is 2
     have hcard : Fintype.card (Fin 2) = 2 := by simp
 
