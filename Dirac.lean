@@ -106,7 +106,7 @@ theorem dirac_neighbours_of_endpoints_in_path {V : Type} [Fintype V] [DecidableE
 -- Possible direction: Finset.exists_mem_exists_mem_inf'_card_lt (can't figure out how to use it...)
 
 theorem pigeonhole_variant {V} {A B : Set V} [Fintype A] [Fintype B] [Fintype V]
-(h₀ : Fintype.card A > (Fintype.card V) / 2) (h₁ : Fintype.card B > (Fintype.card V) / 2) : A ∩ B ≠ ∅ := by
+(h₀ : Fintype.card A ≥ (Fintype.card V) / 2) (h₁ : Fintype.card B ≥ (Fintype.card V) / 2) : A ∩ B ≠ ∅ := by
   by_contra
   have h₂ : (A ∪ B) ⊆ Set.univ := by
     sorry
