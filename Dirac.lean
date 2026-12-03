@@ -170,36 +170,41 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     obtain ⟨vᵢ, hi⟩ := hNonEmpty
 
 
-    -- size of domain (corresponding to {red, green}) is 2
-    have hcard : Fintype.card (Fin 2) = 2 := by simp
-
-
-
     -- CONSTRUCTING CYCLE:
 
-    -- prove vᵢ is green
-    have hvᵢGreen : G.Adj vᵢ vₖ := by
-        have h_mem := hi 0
-        dsimp [f, greenIndx, vᵢ] at h_mem
-        exact (Finset.mem_filter.mp h_mem).right
+    -- index i of vᵢ (do we need this?)
+    let i := P_vert_list.idxOf vᵢ
 
-    -- prove vᵢ is red
-    have hvᵢRed : G.Adj (NextElem P.snd vᵢ) v₁ := by
-        have h_mem := hi 1
-        dsimp [f, redIndx, vᵢ] at h_mem
-        exact (Finset.mem_filter.mp h_mem).right
+    -- prove vᵢ is green and red
+    have hvᵢGreen : G.Adj vᵢ vₖ := hi.right.right
+    have hvᵢRed : G.Adj v₁ (NextElem P.snd vᵢ) := hi.left.right
 
+    -- need proof that vᵢ₊₁ is in P
+    have hvᵢNextInP : NextElem P.snd vᵢ ∈ P_vert_list := by sorry
 
 
     -- construct cycle C:
-    let w₁ : G.Walk v₁ vᵢ := sorry -- travel from v₁ to vᵢ along P
-    let w₂ : G.Walk vᵢ vₖ := hvᵢGreen.toWalk -- from vᵢ to vₖ by the edge guaranteed by green circle
-    let w₃ : G.Walk vₖ (NextElem P.snd vᵢ) := sorry -- backwards along P from vₖ to vᵢ₊₁
-    let w₄ : G.Walk (NextElem P.snd vᵢ) v₁ := hvᵢRed.toWalk -- directly from vᵢ₊₁ to v₁ by red circle
-    let C : G.Walk v₁ v₁ := w₁.append (w₂.append (w₃.append w₄)) -- C obtained by concatenating walks
+
+
+    -- travel from v₁ to vᵢ along P
+    let w₁ : G.Walk v₁ vᵢ := P.snd.val.takeUntil vᵢ hi.left.left
+
+    -- from vᵢ to vₖ by the edge guaranteed by green circle
+    let w₂ : G.Walk vᵢ vₖ := SimpleGraph.Walk.cons hvᵢGreen SimpleGraph.Walk.nil
+
+    -- backwards along P from vₖ to vᵢ₊₁
+    let w₃ : G.Walk vₖ (NextElem P.snd vᵢ) :=
+      (P.snd.val.dropUntil (NextElem P.snd vᵢ) hvᵢNextInP).reverse
+
+    -- directly from vᵢ₊₁ to v₁ by red circle
+    let w₄ : G.Walk (NextElem P.snd vᵢ) v₁ := SimpleGraph.Walk.cons hvᵢRed.symm SimpleGraph.Walk.nil
+
+    -- cycle C obtained by concatenating walks
+    let C : G.Walk v₁ v₁ := w₁.append (w₂.append (w₃.append w₄))
 
     -- prove C is a cycle
     have hC : C.IsCycle := by sorry
+
 
     -- SHOW C IS HAMILTONIAN:
 
