@@ -218,7 +218,7 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     -- suppose G not Hamiltonian
     by_contra hGnotHam
 
-    -- C is theorefore not a Hamiltonian cycle
+    -- C is therefore not a Hamiltonian cycle
     have hCnotHam : ¬C.IsHamiltonianCycle := by
       intro hC
       apply hGnotHam
@@ -236,8 +236,12 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
 
 
 
+
     -- ∃ edge e = {vⱼ, v} s.t. vⱼ is in C but v is not
-    have ⟨vⱼ, hvⱼInC, he⟩ : ∃ vⱼ : V, vⱼ ∈ C.support ∧ G.Adj vⱼ v := by sorry
+    have ⟨vⱼ, hvⱼInC, he⟩ : ∃ vⱼ : V, vⱼ ∈ C.support ∧ G.Adj vⱼ v := by
+      constructor
+      · sorry
+      · sorry
 
     -- construct a path P' in G longer than P:
     let wvTovⱼ : G.Walk v vⱼ := he.toWalk.reverse -- walk from v to vⱼ along e
