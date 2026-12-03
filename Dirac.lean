@@ -150,7 +150,7 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
       dirac_neighbours_of_endpoints_in_path P hPIsMaxPath
 
     let RedSet := {v : V // v ∈ P_vert_list ∧ G.Adj v vₖ}
-    let GreenSet := {v : V // v ∈ P_vert_list ∧ G.Adj v₁ (NextElem v)}
+    let GreenSet := {v : V // v ∈ P_vert_list ∧ G.Adj v₁ (NextElem P.snd v)}
 
     open Classical in
     -- green indices: j s.t. vⱼ is adj. to vₖ
