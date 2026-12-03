@@ -153,16 +153,7 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     let GreenSet := {v : V | v ∈ P_vert_list ∧ G.Adj v₁ (NextElem P.snd v)}
 
     open Classical in
-    -- green indices: j s.t. vⱼ is adj. to vₖ
-    let greenIndx : Finset (Fin k) := (Finset.univ : Finset (Fin k)).filter (fun j => G.Adj P_vert_list[j] vₖ)
-    -- red indices: j s.t. NextElem vⱼ is ad. to v₁
-    let redIndx : Finset (Fin k) := (Finset.univ : Finset (Fin k)).filter (fun j => G.Adj (NextElem P.snd P_vert_list[j]) v₁)
 
-    -- function from {0,1} (≅ {red, green}) to the sets of vertices of that colour
-    let f : Fin 2 → Finset (Fin k) := fun j =>
-        match j with
-        | 0 => greenIndx
-        | 1 => redIndx
 
     -- show there are at least k/2 vertices of each colour using hdeg
     have hCardRed : Fintype.card RedSet ≥ (Fintype.card V) / 2 := by sorry
@@ -182,21 +173,6 @@ theorem Dirac {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     -- size of domain (corresponding to {red, green}) is 2
     have hcard : Fintype.card (Fin 2) = 2 := by simp
 
-    -- prove that each colour has at least k/2 vertices
-    have hrgSize : ∀ j : Fin 2, Fintype.card (f j) ≥ Fintype.card (Fin k)/2 := by
-        intro j
-        match j with
-        | ⟨0,_⟩ =>   -- green case
-          simp [f]
-          sorry -- use hdeg to show that 2 * card greenIndx ≥ n ≥ k
-        | ⟨1,_⟩ =>   -- red case
-          simp [f]
-          sorry -- use hdeg to show that 2 * card redIndx ≥ n ≥ k
-
-    -- obtain the index i s.t. vᵢ is red and green
-    obtain ⟨i, hi⟩ := pigeonhole_variant f hcard hrgSize
-
-    let vᵢ := P_vert_list[i]
 
 
     -- CONSTRUCTING CYCLE:
